@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Clip check-in Kymdan</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#14261c;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:560px;margin:auto;padding:20px 16px 48px}h1{font-size:25px;line-height:1.2;margin:0 0 6px}p{margin:0 0 14px}
+main{max-width:560px;margin:auto;padding:20px 16px 130px}h1{font-size:25px;line-height:1.2;margin:0 0 6px}p{margin:0 0 14px}
 ol{margin:0 0 14px;padding-left:22px}.nhac{display:none;background:#fff3cd;border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .the{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:16px}.the b{flex:1}
 .clip{display:flex;gap:14px;background:#fff;border-radius:16px;padding:12px;margin-bottom:12px}
@@ -13,19 +13,25 @@ button{font:inherit;cursor:pointer}.nut{margin-top:auto;min-height:50px;width:10
 .tai{display:block;text-align:center;padding:10px 0 2px;color:#0b6b3a}
 dialog{border:0;padding:0;background:#000;border-radius:14px;max-width:94vw}dialog video{display:block;max-width:94vw;max-height:80vh}dialog button{width:100%;min-height:48px;border:0;background:#222;color:#fff}
 dialog::backdrop{background:#000c}
+.buoc{list-style:none;padding:0;counter-reset:b}.buoc li{counter-increment:b;position:relative;padding:7px 0 7px 42px;font-size:18px}
+.buoc li::before{content:counter(b);position:absolute;left:0;top:4px;width:30px;height:30px;border-radius:50%;background:#0b6b3a;color:#fff;font-weight:700;display:grid;place-items:center}
+#bao{position:fixed;left:12px;right:12px;bottom:12px;max-width:536px;margin:auto;background:#14261c;color:#fff;border-radius:14px;padding:14px 16px;font-size:18px;box-shadow:0 6px 24px #0005}#bao[hidden]{display:none}#bao b{display:block;color:#ffe08a}
 </style></head><body><main>
 <h1>Lấy clip check-in Kymdan</h1>
-<ol><li>Chọn 1 clip, bấm <b>Lấy clip</b></li><li>Bấm <b>Chia sẻ</b>, chọn TikTok, Facebook, Threads hoặc lưu về máy</li><li>Dán hashtag, đăng <b>công khai</b>, rồi đưa nhân viên xem</li></ol>
+<ol class="buoc"><li>Chọn clip, bấm <b>Lấy clip</b></li><li>Bấm <b>Chia sẻ</b>, chọn TikTok, Facebook hoặc Threads</li><li><b>Nhấn giữ</b> ô nội dung, bấm <b>Dán</b> để có hashtag</li><li>Đăng <b>công khai</b>, rồi đưa nhân viên xem</li></ol>
 <div class="nhac" id="nhac">Bạn đang mở trong Zalo hoặc Facebook. Nếu không lấy được clip, bấm dấu <b>⋯</b> ở góc trên, chọn <b>mở bằng trình duyệt</b>.</div>
 <div class="the"><b id="ht">#kymdan #event #viral</b><button class="phu" id="chep">Chép</button></div>
 <div id="ds"></div></main>
+<div id="bao" role="status" hidden></div>
 <dialog id="d"><video id="v" controls playsinline preload="none"></video><button id="dong">Đóng</button></dialog>
 <script>
 const C=[[1,'Lưu giữ khoảnh khắc, chơi game trúng gối',31],[2,'Không gian xanh, trải nghiệm sản phẩm',57],[3,'Lỡ chân vào Sảnh Đông AEON Tân Phú',31],[4,'Góc check-in xinh cho cả nhà',28],[5,'Cách săn quà Kymdan',26],[6,'Sự kiện gì mà đông dữ dị?',24],[7,'Tính đổi nệm thì dừng lại 3 giây',24]]
 const $=i=>document.getElementById(i),q=Math.floor(Math.random()*C.length)
 if(/zalo|fban|fbav|fb_iab|instagram/i.test(navigator.userAgent))$('nhac').style.display='block'
-async function chep(){try{await navigator.clipboard.writeText($('ht').textContent);$('chep').textContent='Đã chép'}catch{const r=document.createRange();r.selectNodeContents($('ht'));getSelection().removeAllRanges();getSelection().addRange(r);$('chep').textContent='Giữ để chép'}}
+async function chep(){try{await navigator.clipboard.writeText($('ht').textContent);$('chep').textContent='Đã chép';return true}catch{const r=document.createRange();r.selectNodeContents($('ht'));getSelection().removeAllRanges();getSelection().addRange(r);$('chep').textContent='Giữ để chép'}}
 $('chep').onclick=chep
+// Chep hashtag roi nhac khach dan, hien san khi khach quay lai trang
+const nhac=async()=>{const ok=await chep();$('bao').innerHTML=(ok?'<b>Đã chép hashtag</b>':'<b>Nhớ thêm hashtag '+$('ht').textContent+'</b>')+(ok?'Khi đăng: nhấn giữ ô nội dung, bấm <u>Dán</u>.':'Gõ vào ô nội dung khi đăng.');$('bao').hidden=false}
 $('dong').onclick=()=>$('d').close();$('d').onclose=()=>$('v').pause()
 // Moi khach thay thu tu khac nhau de 7 clip duoc dang deu
 for(const [n,ten,s] of [...C.slice(q),...C.slice(0,q)]){
@@ -33,8 +39,9 @@ for(const [n,ten,s] of [...C.slice(q),...C.slice(0,q)]){
  e.innerHTML=`<button class="xem" aria-label="Xem thử"><img src="${n}.jpg" alt=""><span>▶ Xem thử</span></button><div class="ben"><h2>${ten}</h2><small>${s} giây</small><button class="nut">Lấy clip</button><a class="tai" href="${n}.mp4" download="kymdan-${n}.mp4">Tải về máy</a></div>`
  e.querySelector('.xem').onclick=()=>{$('v').src=n+'.mp4';$('d').showModal();$('v').play().catch(()=>{})}
  const b=e.querySelector('.nut');let f
+ e.querySelector('.tai').addEventListener('click',nhac)
  b.onclick=async()=>{
-  if(f){chep();try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')b.textContent='Bấm "Tải về máy" bên dưới'}return}
+  if(f){nhac();try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')b.textContent='Bấm "Tải về máy" bên dưới'}return}
   b.disabled=true
   try{const r=await fetch(n+'.mp4');if(!r.ok)throw 0;const t=+r.headers.get('content-length'),g=r.body.getReader(),m=[];let k=0
    for(;;){const{done,value}=await g.read();if(done)break;m.push(value);k+=value.length;b.textContent=t?`Đang lấy ${Math.min(99,Math.round(k/t*100))}%`:'Đang lấy...'}
